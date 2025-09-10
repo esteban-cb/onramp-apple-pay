@@ -16,44 +16,42 @@ A complete React Native demo showcasing **real Coinbase Developer Platform (CDP)
 ## 🏗️ Architecture
 
 ```mermaid
-graph TB
-    subgraph "Mobile App (React Native + Expo)"
-        A[User Interface] --> B[Embedded Wallet Auth]
-        B --> C[Onramp Form]
-        C --> D[Apple Pay Widget]
-        
-        B -.-> E[CDP React Hooks]
-        E --> F[useSignInWithEmail]
-        E --> G[useVerifyEmailOTP] 
-        E --> H[useCurrentUser]
-        E --> I[useEvmAddress]
-    end
+flowchart TD
+    %% User Flow
+    User([👤 User]) --> UI[📱 Mobile App UI]
     
-    subgraph "Backend Server (Express)"
-        J[Proxy Server] --> K[JWT Generation]
-        K --> L[API Authentication]
-    end
+    %% Authentication Flow
+    UI --> Auth{🔐 Authentication}
+    Auth -->|Email + Code| EWallet[💳 Embedded Wallet]
+    EWallet -->|Success| Dashboard[📊 Dashboard]
     
-    subgraph "Coinbase Developer Platform"
-        M[Embedded Wallet API] --> N[Email Verification]
-        N --> O[Wallet Creation]
-        P[Onramp V2 API] --> Q[Apple Pay Integration]
-        Q --> R[Transaction Processing]
-    end
+    %% Onramp Flow  
+    Dashboard --> Form[📝 Onramp Form]
+    Form -->|Swipe to Deposit| ApplePay[🍎 Apple Pay]
+    ApplePay -->|Payment| Success[✅ Crypto Delivered]
     
-    A --> J
-    J --> M
-    J --> P
-    D --> Q
+    %% Technical Layer
+    Auth -.->|CDP Hooks| CDP1[useSignInWithEmail<br/>useVerifyEmailOTP<br/>useCurrentUser]
+    Form -.->|API Calls| Server[🖥️ Express Server]
+    Server -.->|JWT Auth| CDP2[🌐 Coinbase Platform]
     
-    style A fill:#e1f5fe
-    style B fill:#f3e5f5
-    style C fill:#e8f5e8
-    style D fill:#fff3e0
-    style J fill:#fce4ec
-    style M fill:#e3f2fd
-    style P fill:#e8f5e8
+    %% Styling
+    classDef userFlow fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef techFlow fill:#f3e5f5,stroke:#7b1fa2,stroke-width:1px
+    classDef cdpFlow fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    
+    class User,UI,Auth,EWallet,Dashboard,Form,ApplePay,Success userFlow
+    class CDP1,Server,CDP2 techFlow
 ```
+
+### 🔄 **Complete User Journey:**
+
+1. **👤 User opens app** → Email authentication
+2. **🔐 CDP verifies email** → Embedded wallet created  
+3. **💳 Wallet connected** → Onramp form appears
+4. **📝 User fills form** → Amount, asset, network selection
+5. **🍎 Swipe triggers Apple Pay** → Secure payment flow
+6. **✅ Crypto delivered** → Transaction complete
 
 ## 🚀 Quick Start
 
