@@ -20,22 +20,49 @@ web-build/
 # Metro
 .metro-health-check*
 
-# Environment variables
+# Environment variables - ALL PATTERNS
 .env
+.env.*
 .env.local
+.env.development
 .env.development.local
+.env.test
 .env.test.local
+.env.production
 .env.production.local
-server/.env.local
+.env.staging
+.env.staging.local
+
+# Server environment files
 server/.env
+server/.env.*
+server/.env.local
+server/.env.development
+server/.env.production
+server/.env.staging
+server/.env.local.backup
+
+# Expo environment files
+.env.expo
+.env.expo.*
 
 # macOS
 .DS_Store
 *.pem
 
-# local env files
-.env.local
-.env.*.local
+# API Keys and Secrets
+**/api-keys/
+**/secrets/
+*.key
+*.secret
+*api_key*
+*API_KEY*
+*secret*
+*SECRET*
+
+# CDP specific files
+cdp-credentials.*
+coinbase-credentials.*
 
 # Log files
 *.log
