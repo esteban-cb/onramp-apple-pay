@@ -17,41 +17,62 @@ A complete React Native demo showcasing **real Coinbase Developer Platform (CDP)
 
 ```mermaid
 flowchart TD
-    %% User Flow
-    User([👤 User]) --> UI[📱 Mobile App UI]
+    %% User Journey
+    User([👤 User]) --> MobileApp[📱 React Native App]
     
     %% Authentication Flow
-    UI --> Auth{🔐 Authentication}
-    Auth -->|Email + Code| EWallet[💳 Embedded Wallet]
-    EWallet -->|Success| Dashboard[📊 Dashboard]
+    MobileApp --> AuthUI[🔐 Email Authentication]
+    AuthUI -->|Email + OTP| CDPHooks[CDP React Hooks]
+    CDPHooks -->|Verified| Wallet[💳 Embedded Wallet Created]
+    Wallet --> Dashboard[📊 Onramp Dashboard]
     
-    %% Onramp Flow  
-    Dashboard --> Form[📝 Onramp Form]
-    Form -->|Swipe to Deposit| ApplePay[🍎 Apple Pay]
-    ApplePay -->|Payment| Success[✅ Crypto Delivered]
+    %% Purchase Flow
+    Dashboard --> OnrampForm[📝 Purchase Form]
+    OnrampForm -->|Form Data| Server[🖥️ Express Proxy Server]
+    Server -->|JWT + API Call| OnrampAPI[🌐 Coinbase Onramp V2 API]
+    OnrampAPI -->|Payment Link| ApplePayWidget[🍎 Apple Pay WebView]
+    ApplePayWidget -->|User Payment| ApplePayAPI[💳 Apple Pay Processing]
+    ApplePayAPI -->|Success| CryptoDelivery[✅ Crypto → Wallet]
     
-    %% Technical Layer
-    Auth -.->|CDP Hooks| CDP1[useSignInWithEmail<br/>useVerifyEmailOTP<br/>useCurrentUser]
-    Form -.->|API Calls| Server[🖥️ Express Server]
-    Server -.->|JWT Auth| CDP2[🌐 Coinbase Platform]
+    %% Technical Details
+    CDPHooks -.->|useSignInWithEmail<br/>useVerifyEmailOTP<br/>useCurrentUser| EmbeddedWalletAPI[Embedded Wallet API]
+    Server -.->|JWT Authentication<br/>CORS Handling| APIAuth[API Authentication Layer]
+    
+    %% Data Flow
+    OnrampForm -.->|Real Email<br/>Demo Phone<br/>Wallet Address| Server
+    ApplePayWidget -.->|Transaction Status<br/>Success/Error Events| MobileApp
     
     %% Styling
-    classDef userFlow fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
-    classDef techFlow fill:#f3e5f5,stroke:#7b1fa2,stroke-width:1px
-    classDef cdpFlow fill:#e8f5e8,stroke:#388e3c,stroke-width:2px
+    classDef userFlow fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+    classDef techFlow fill:#f3e5f5,stroke:#7b1fa2,stroke-width:1px,color:#000
+    classDef cdpFlow fill:#e8f5e8,stroke:#388e3c,stroke-width:2px,color:#000
+    classDef paymentFlow fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
     
-    class User,UI,Auth,EWallet,Dashboard,Form,ApplePay,Success userFlow
-    class CDP1,Server,CDP2 techFlow
+    class User,MobileApp,AuthUI,Dashboard,OnrampForm userFlow
+    class CDPHooks,Server,APIAuth,EmbeddedWalletAPI techFlow
+    class Wallet,OnrampAPI,CryptoDelivery cdpFlow
+    class ApplePayWidget,ApplePayAPI paymentFlow
 ```
 
-### 🔄 **Complete User Journey:**
+### 🔄 **Complete Flow Breakdown:**
 
-1. **👤 User opens app** → Email authentication
-2. **🔐 CDP verifies email** → Embedded wallet created  
-3. **💳 Wallet connected** → Onramp form appears
-4. **📝 User fills form** → Amount, asset, network selection
-5. **🍎 Swipe triggers Apple Pay** → Secure payment flow
-6. **✅ Crypto delivered** → Transaction complete
+#### **Authentication Phase:**
+1. **👤 User opens app** → React Native interface loads
+2. **🔐 Email authentication** → User enters email, receives OTP
+3. **🔗 CDP Hooks** → `useSignInWithEmail` + `useVerifyEmailOTP` 
+4. **💳 Embedded wallet created** → Smart Account generated automatically
+
+#### **Purchase Phase:**
+5. **📊 Dashboard appears** → User sees onramp form
+6. **📝 Form submission** → Amount, asset, network, wallet address
+7. **🖥️ Proxy server** → Generates JWT, calls Coinbase Onramp V2 API
+8. **🌐 Payment link** → Coinbase returns Apple Pay URL
+
+#### **Payment Phase:**
+9. **🍎 Apple Pay WebView** → Native Apple Pay interface
+10. **💳 User completes payment** → Sandbox or real transaction
+11. **✅ Crypto delivered** → Funds sent to embedded wallet address
+12. **📱 Status updates** → Real-time transaction notifications
 
 ## 🚀 Quick Start
 
