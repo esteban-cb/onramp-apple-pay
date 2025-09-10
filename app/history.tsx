@@ -11,7 +11,7 @@ import {
   View
 } from "react-native";
 import { CoinbaseAlert } from "../components/ui/CoinbaseAlerts";
-import { COLORS } from "../constants/Colors";
+import { COLORS } from "../constants/colors";
 import { fetchTransactionHistory } from "../utils/fetchTransactionHistory";
 
 

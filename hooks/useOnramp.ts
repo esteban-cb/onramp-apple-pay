@@ -47,12 +47,39 @@ const getNetworkNameFromDisplayName = useCallback((displayName: string) => {
    * Creates an onramp order and triggers Apple Pay flow
    * Flow: Form validation → API call → WebView → Apple Pay → Transaction tracking
    */
-  const createOrder = useCallback(async (formData: OnrampFormData) => {
+  const createOrder = useCallback(async (formData: OnrampFormData & { 
+    email?: string; 
+    phoneNumber?: string; 
+    phoneNumberVerifiedAt?: string;
+  }) => {
     try {
       setIsProcessingPayment(true); // Start loading
+      
+      // Validate required Apple Pay Onramp API fields
+      if (!formData.email) {
+        throw new Error('Email is required for Apple Pay onramp. Please ensure you are signed in with embedded wallet.');
+      }
+      
+      // For sandbox mode, we can use demo phone numbers per API docs
+      if (!formData.sandbox && !formData.phoneNumber) {
+        throw new Error('Phone number verification is required for production Apple Pay onramp.');
+      }
+      
       // Generate unique user reference for transaction tracking
       const partnerUserRef = `${formData.sandbox ? "sandbox-" : ""}user-${formData.address}`;      
       setCurrentPartnerUserRef(partnerUserRef);
+
+      // Use sandbox-appropriate data
+      const sandboxPhoneNumber = '+12345678901'; // Valid US format for sandbox
+      const phoneNumber = formData.sandbox ? sandboxPhoneNumber : formData.phoneNumber;
+      
+      console.log('[Onramp] Creating order with user data:', {
+        email: formData.email,
+        phoneNumber: phoneNumber,
+        address: formData.address,
+        amount: formData.amount,
+        sandbox: formData.sandbox
+      });
 
       // Map form values to API format (display names → API values)
       // Order creation: API call to Coinbase
@@ -63,9 +90,9 @@ const getNetworkNameFromDisplayName = useCallback((displayName: string) => {
         paymentMethod: "GUEST_CHECKOUT_APPLE_PAY",
         destinationNetwork: getNetworkNameFromDisplayName(formData.network),
         destinationAddress: formData.address,
-        email: 'test@test.com',
-        phoneNumber: '+13412133368',
-        phoneNumberVerifiedAt: new Date().toISOString(),
+        email: formData.email,
+        phoneNumber: phoneNumber,
+        phoneNumberVerifiedAt: formData.phoneNumberVerifiedAt || new Date().toISOString(),
         partnerUserRef: partnerUserRef,
         agreementAcceptedAt: new Date().toISOString()
       });

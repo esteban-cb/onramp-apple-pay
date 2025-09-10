@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { COLORS } from '../../constants/Colors';
+import { COLORS } from '../../constants/colors';
 import { SwipeToConfirm } from '../ui/SwipeToConfirm';
 
 
@@ -56,7 +56,7 @@ export function OnrampForm({
     return Number.isFinite(parsed) ? parsed : NaN;
   }, [amount]);
 
-  const isAmountValid = Number.isFinite(amountNumber) && amountNumber > 0;
+  const isAmountValid = Number.isFinite(amountNumber) && amountNumber >= 2; // Apple Pay minimum is $2
   const isAddressValid = /^0x[0-9a-fA-F]{40}$/.test(address);
   const isFormValid = isAmountValid && isAddressValid && !!network && !!asset && !!paymentMethod;
 
@@ -144,7 +144,12 @@ export function OnrampForm({
           style={styles.input}
         />
         {!isAmountValid && amount.length > 0 ? (
-          <Text style={styles.errorText}>Enter a valid amount greater than 0</Text>
+          <Text style={styles.errorText}>
+            {amountNumber > 0 && amountNumber < 2 
+              ? "Minimum amount is $2.00 for Apple Pay" 
+              : "Enter a valid amount greater than 0"
+            }
+          </Text>
         ) : null}
       </View>
 

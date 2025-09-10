@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import React, { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Animated, PanResponder, StyleSheet, Text, View } from "react-native";
-import { COLORS } from "../../constants/Colors";
+import { COLORS } from "../../constants/colors";
 
 const { BLUE, CARD_BG, BORDER, TEXT_PRIMARY, TEXT_SECONDARY, BLACK, WHITE, SILVER } = COLORS;
 

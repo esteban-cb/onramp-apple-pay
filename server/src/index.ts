@@ -9,7 +9,7 @@ config({ path: '.env.local' });
 config({ path: '.env' });
 
 const app = express();
-const PORT = Number(process.env.PORT || 3001);
+const PORT = Number(process.env.PORT || 3000);
 console.log(PORT);
 
 app.use(cors({

@@ -45,11 +45,14 @@ export async function createApplePayOrder(payload: any) {
       bodyPreview: responseText.slice(0, 1000)
     });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
     const responseJson = await response.json();
+    
+    if (!response.ok) {
+      // Extract specific error message from Coinbase API
+      const errorMessage = responseJson?.message || `HTTP error! status: ${response.status}`;
+      console.error('Coinbase API error:', responseJson);
+      throw new Error(errorMessage);
+    }
 
     // Return the hosted URL from Coinbase response
     return {
